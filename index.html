@@ -1,0 +1,2757 @@
+<!doctype html>
+<html lang="ca">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Exàmens Bombers Catalunya</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d0000 100%);
+      color: #ffffff;
+      min-height: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .app-container {
+      width: 100%;
+      min-height: 100%;
+      padding: 32px 24px;
+      overflow-auto;
+    }
+
+    .content-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 42px;
+      margin: 0 0 12px 0;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .header h2 {
+      font-size: 24px;
+      margin: 0;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      color: #1a1a1a;
+      margin-bottom: 24px;
+    }
+
+    .rules-box {
+      border: 3px solid #e60000;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      background: #fff5f5;
+    }
+
+    .rules-box h3 {
+      margin-top: 0;
+      font-size: 24px;
+      color: #1a1a1a;
+    }
+
+    .rules-box ul {
+      margin: 16px 0;
+      padding-left: 24px;
+      line-height: 1.8;
+    }
+
+    .rules-box li {
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .rules-box strong {
+      color: #1a1a1a;
+    }
+
+    .btn {
+      background: #e60000;
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-block;
+      text-align: center;
+      min-width: 200px;
+    }
+
+    .btn:hover {
+      background: #cc0000;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(230, 0, 0, 0.4);
+    }
+
+    .btn:disabled {
+      background: #999;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #1a1a1a;
+    }
+
+    .btn-secondary:hover {
+      background: #333;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .mode-card {
+      border: 3px solid #ddd;
+      border-radius: 12px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .mode-card:hover {
+      border-color: #e60000;
+      transform: translateY(-4px);
+      box-shadow: 0 4px 12px rgba(230, 0, 0, 0.2);
+    }
+
+    .mode-card.selected {
+      border-color: #e60000;
+      background: #fff5f5;
+    }
+
+    .mode-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 24px;
+      color: #e60000;
+    }
+
+    .mode-card p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .topic-selector {
+      margin-bottom: 32px;
+    }
+
+    .topic-selector h3 {
+      font-size: 20px;
+      margin-bottom: 16px;
+      color: #1a1a1a;
+    }
+
+    .topic-checkboxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fff;
+      font-weight: 500;
+    }
+
+    .checkbox-label:hover {
+      border-color: #e60000;
+      transform: translateY(-2px);
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      display: none;
+    }
+
+    .checkbox-label.selected-all {
+      background: #1a1a1a;
+      color: white;
+      border-color: #1a1a1a;
+    }
+
+    .checkbox-label.selected-topic {
+      background: #e60000;
+      color: white;
+      border-color: #e60000;
+    }
+
+    #allTopicsLabel {
+      background: #fff;
+      color: #1a1a1a;
+      border-color: #ddd;
+    }
+
+    #allTopicsLabel.selected-all {
+      background: #1a1a1a;
+      color: white;
+      border-color: #1a1a1a;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #e60000;
+    }
+
+    .question-number {
+      font-size: 20px;
+      font-weight: 600;
+      color: #e60000;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #ddd;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #e60000;
+      transition: width 0.3s ease;
+    }
+
+    .question-text {
+      font-size: 19px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .option:hover {
+      border-color: #e60000;
+      background: #fff5f5;
+    }
+
+    .option.selected {
+      border-color: #e60000;
+      background: #fff5f5;
+    }
+
+    .option.correct {
+      border-color: #00aa00;
+      background: #f0fff0;
+    }
+
+    .option.incorrect {
+      border-color: #cc0000;
+      background: #fff0f0;
+    }
+
+    .option-letter {
+      font-weight: 700;
+      font-size: 18px;
+      margin-right: 12px;
+      min-width: 24px;
+    }
+
+    .option-text {
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .feedback.correct {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .feedback.incorrect {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .results-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .result-stat {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      border: 2px solid #ddd;
+    }
+
+    .result-stat-label {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .result-stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #e60000;
+    }
+
+    .final-score {
+      background: linear-gradient(135deg, #e60000 0%, #cc0000 100%);
+      color: white;
+      padding: 32px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .final-score h2 {
+      font-size: 48px;
+      margin: 0;
+    }
+
+    .final-score p {
+      font-size: 20px;
+      margin: 8px 0 0 0;
+    }
+
+    .motivation-message {
+      font-size: 18px;
+      text-align: center;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+
+    .review-section {
+      margin-top: 32px;
+    }
+
+    .review-section h3 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #1a1a1a;
+    }
+
+    .review-question {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border-left: 4px solid #cc0000;
+    }
+
+    .review-question.correct-review {
+      border-left-color: #00aa00;
+    }
+
+    .review-question-header {
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .review-answer {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    .review-answer.your-answer {
+      background: #fff0f0;
+      color: #721c24;
+    }
+
+    .review-answer.correct-answer {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    @media (max-width: 768px) {
+      .app-container {
+        padding: 20px 16px;
+      }
+
+      .header h1 {
+        font-size: 32px;
+      }
+
+      .header h2 {
+        font-size: 18px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .mode-selector {
+        grid-template-columns: 1fr;
+      }
+
+      .results-summary {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .question-text {
+        font-size: 17px;
+      }
+
+      .option-text {
+        font-size: 15px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <div class="content-wrapper"><!-- Pantalla inicial -->
+    <div id="homeScreen" class="screen active">
+     <div class="header">
+      <h1 id="mainTitle">Simulador d'Exàmens</h1>
+      <h2 id="subtitle">Bombers Generalitat de Catalunya</h2>
+     </div>
+     <div class="card">
+      <div class="rules-box">
+       <h3>❓ Com funciona?</h3>
+       <ul>
+        <li><strong>30 preguntes</strong> per test</li>
+        <li><strong>Puntuació sobre 10</strong></li>
+        <li>✅ <strong>Resposta correcta:</strong> suma</li>
+        <li>❌ <strong>Resposta incorrecta:</strong> resta 1/3 de punt</li>
+        <li>⚪ <strong>Pregunta en blanc:</strong> ni resta ni suma</li>
+       </ul>
+      </div>
+      <div class="button-group"><button id="startBtn" class="btn">Configurar test</button>
+      </div>
+     </div>
+    </div><!-- Pantalla de configuració -->
+    <div id="configScreen" class="screen">
+     <div class="header">
+      <h1>Configuració de l'examen</h1>
+     </div>
+     <div class="card">
+      <div class="mode-selector">
+       <div class="mode-card" data-mode="study">
+        <h3>Mode Estudi</h3>
+        <p>Rebràs feedback immediat després de cada pregunta. Ideal per aprendre dels errors.</p>
+       </div>
+       <div class="mode-card" data-mode="exam">
+        <h3>Mode Examen</h3>
+        <p>Simulació real d'examen. Els resultats es mostren només al final.</p>
+       </div>
+      </div>
+      <div class="topic-selector">
+       <h3>Selecciona els temes:</h3>
+       <div class="topic-checkboxes" id="topicCheckboxes"><label class="checkbox-label" id="allTopicsLabel"> <input type="checkbox" value="all" id="allTopics"> <span>Tots els temes</span> </label> <label class="checkbox-label"> <input type="checkbox" value="Constitució" class="topic-check"> <span>Constitució</span> </label> <label class="checkbox-label"> <input type="checkbox" value="Estatut d'Autonomia de Catalunya" class="topic-check"> <span>Estatut d'Autonomia de Catalunya</span> </label> <label class="checkbox-label"> <input type="checkbox" value="Funció Pública" class="topic-check"> <span>Funció Pública</span> </label> <label class="checkbox-label"> <input type="checkbox" value="PRL i EPIS" class="topic-check"> <span>PRL i EPIS</span> </label> <label class="checkbox-label"> <input type="checkbox" value="L.19/2020 i Protocols" class="topic-check"> <span>L.19/2020 i Protocols</span> </label> <label class="checkbox-label"> <input type="checkbox" value="L.17/2015, Igualtat" class="topic-check"> <span>L.17/2015, Igualtat</span> </label> <label class="checkbox-label"> <input type="checkbox" value="Protecció Civil" class="topic-check"> <span>Protecció Civil</span> </label> <label class="checkbox-label"> <input type="checkbox" value="Llei de Bombers" class="topic-check"> <span>Llei de Bombers</span> </label>
+       </div>
+      </div>
+      <div class="button-group"><button id="startExamBtn" class="btn" disabled>Començar examen</button> <button id="backToHomeBtn" class="btn btn-secondary">Tornar</button>
+      </div>
+     </div>
+    </div><!-- Pantalla de pregunta -->
+    <div id="questionScreen" class="screen">
+     <div class="card">
+      <div class="question-header">
+       <div class="question-number" id="questionNumber">
+        Pregunta 1/30
+       </div>
+       <div class="question-topic" id="questionTopic"></div>
+      </div>
+      <div class="progress-bar">
+       <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div id="feedbackContainer"></div>
+      <div class="button-group"><button id="prevBtn" class="btn btn-secondary" style="display: none;">⬅ Pregunta anterior</button> <button id="backToConfigBtn" class="btn btn-secondary" style="display: none;">⚙ Configuració</button> <button id="exitExamBtn" class="btn btn-secondary" style="display: none;">🚪 Sortir</button> <button id="nextBtn" class="btn">Següent pregunta</button>
+      </div>
+     </div>
+    </div><!-- Pantalla de resultats -->
+    <div id="resultsScreen" class="screen">
+     <div class="header">
+      <h1>Resultats de l'examen</h1>
+     </div>
+     <div class="card">
+      <div class="final-score" id="finalScoreCard">
+       <p>Nota final</p>
+       <h2 id="finalScore">0.00</h2>
+       <p>sobre 10 punts</p>
+      </div>
+      <div id="motivationMessage" class="motivation-message"></div>
+      <div class="results-summary">
+       <div class="result-stat">
+        <div class="result-stat-label">
+         Encerts
+        </div>
+        <div class="result-stat-value" id="correctCount">
+         0
+        </div>
+       </div>
+       <div class="result-stat">
+        <div class="result-stat-label">
+         Errors
+        </div>
+        <div class="result-stat-value" id="wrongCount">
+         0
+        </div>
+       </div>
+       <div class="result-stat">
+        <div class="result-stat-label">
+         En blanc
+        </div>
+        <div class="result-stat-value" id="blankCount">
+         0
+        </div>
+       </div>
+      </div>
+      <div class="review-section" id="reviewSection">
+       <h3>Revisió de respostes incorrectes</h3>
+       <div id="reviewContainer"></div>
+      </div>
+      <div class="button-group"><button id="newExamBtn" class="btn">Nou examen</button> <button id="retryBtn" class="btn btn-secondary">Tornar a intentar</button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "Simulador d'Exàmens",
+      subtitle: "Bombers Generalitat de Catalunya",
+      start_button: "Configurar test",
+      continue_button: "Continuar",
+      retry_button: "Tornar a intentar",
+      background_color: "#1a1a1a",
+      card_color: "#ffffff",
+      primary_color: "#e60000",
+      text_color: "#1a1a1a",
+      button_text_color: "#ffffff"
+    };
+
+    const questionBank = [
+      {
+        id: 1,
+        tema: "Constitució",
+        pregunta: "Segons la Constitució espanyola, l'Administració pública serveix amb objectivitat els interessos generals i actua d'acord amb els principis de:",
+        opcions: {
+          A: "Eficàcia, jerarquia, descentralització, desconcentració i coordinació, amb submissió plena a la Llei i al Dret i als principis generals de la ciutadania",
+          B: "Jerarquia, eficiència, descentralització, desconcentració, submissió plena a la Llei i el Dret",
+          C: "Jerarquia, desconcentració, eficiència, descentralització, amb submissió plena a la Llei i al Dret i als principis generals de la ciutadania",
+          D: "Eficàcia, jerarquia, descentralització, desconcentració i coordinació, amb submissió plena a la Llei i al Dret"
+        },
+        correcta: "D"
+      },
+      {
+        id: 2,
+        tema: "Constitució",
+        pregunta: "A quin títol de la Constitució espanyola es recullen els drets i deures fonamentals?",
+        opcions: {
+          A: "Al títol II",
+          B: "Al títol X",
+          C: "Al títol I",
+          D: "Al preàmbul"
+        },
+        correcta: "C"
+      },
+      {
+        id: 3,
+        tema: "Constitució",
+        pregunta: "La Constitució Espanyola està constituïda per:",
+        opcions: {
+          A: "1 preàmbul, 169 articles, 4 disposicions addicionals, 7 disposicions transitòries, 1 disposició derogatòria i 1 disposició final",
+          B: "1 preàmbul, 169 articles, 4 disposicions addicionals, 9 disposicions transitòries, 1 disposició derogatòria i 1 disposició final",
+          C: "1 preàmbul, 170 articles, 4 disposicions addicionals, 6 disposicions transitòries, 1 disposició derogatòria i 1 disposició final",
+          D: "1 preàmbul, 170 articles, 4 disposicions addicionals, 8 disposicions transitòries, 1 disposició derogatòria i 1 disposició final"
+        },
+        correcta: "B"
+      },
+      {
+        id: 4,
+        tema: "Constitució",
+        pregunta: "D'acord amb la Constitució espanyola, els estatuts d'autonomia s'aproven per:",
+        opcions: {
+          A: "Llei ordinària",
+          B: "Llei orgànica",
+          C: "Decret legislatiu",
+          D: "Ordre del Ministeri competent en matèria d'ordenació territorial"
+        },
+        correcta: "B"
+      },
+      {
+        id: 5,
+        tema: "Constitució",
+        pregunta: "La Constitució espanyola està constituïda per:",
+        opcions: {
+          A: "1 preàmbul, 170 articles, 4 disposicions addicionals, 8 disposicions transitòries, 1 disposició derogatòria i 1 disposició final",
+          B: "1 preàmbul, 169 articles, 4 disposicions addicionals, 9 disposicions transitòries, 1 disposició derogatòria i 1 disposició final",
+          C: "1 preàmbul, 169 articles, 4 disposicions addicionals, 7 disposicions transitòries, 1 disposició derogatòria i 1 disposició final",
+          D: "1 preàmbul, 170 articles, 4 disposicions addicionals, 6 disposicions transitòries, 1 disposició derogatòria i 1 disposició final"
+        },
+        correcta: "B"
+      },
+      {
+        id: 6,
+        tema: "Constitució",
+        pregunta: "D'acord amb la Constitució Espanyola, la forma política de l'Estat Espanyol és:",
+        opcions: {
+          A: "L'Estat de les autonomies",
+          B: "La democràcia participativa",
+          C: "El bicameralisme",
+          D: "La monarquia parlamentària"
+        },
+        correcta: "D"
+      },
+      {
+        id: 7,
+        tema: "Constitució",
+        pregunta: "A quin títol de la Constitució espanyola es regula la reforma de la Constitució?",
+        opcions: {
+          A: "Al títol X",
+          B: "Al títol IX",
+          C: "Al títol VI",
+          D: "La Constitució és un text"
+        },
+        correcta: "A"
+      },
+      {
+        id: 8,
+        tema: "Constitució",
+        pregunta: "A la Constitució Espanyola, la funció executiva recau en:",
+        opcions: {
+          A: "El Rei",
+          B: "El Govern",
+          C: "El Congrés",
+          D: "Les Corts Generals"
+        },
+        correcta: "B"
+      },
+      {
+        id: 9,
+        tema: "Constitució",
+        pregunta: "D'acord amb la Constitució Espanyola, la sobirania nacional resideix:",
+        opcions: {
+          A: "En el poble espanyol",
+          B: "En els poders públics",
+          C: "En la Constitució com a norma suprema",
+          D: "En l'ordenament jurídic"
+        },
+        correcta: "A"
+      },
+      {
+        id: 10,
+        tema: "Constitució",
+        pregunta: "La Constitució Espanyola regula els drets fonamentals:",
+        opcions: {
+          A: "Al títol I, capítol II, de la Constitució",
+          B: "Al títol II, capítol I, de la Constitució",
+          C: "Al títol II, capítol II, de la Constitució",
+          D: "Al títol preliminar de la Constitució"
+        },
+        correcta: "A"
+      },
+      {
+        id: 11,
+        tema: "Constitució",
+        pregunta: "L'aprovació d'una moció de censura requereix:",
+        opcions: {
+          A: "Majoria absoluta del Senat",
+          B: "Majoria absoluta del Congrés",
+          C: "Majoria absoluta del Congrés i el Senat",
+          D: "Majoria simple del Congrés i el Senat"
+        },
+        correcta: "B"
+      },
+      {
+        id: 12,
+        tema: "Constitució",
+        pregunta: "Quina és la forma política de l'Estat espanyol?",
+        opcions: {
+          A: "Estat federal",
+          B: "Monarquia absoluta",
+          C: "República",
+          D: "Monarquia parlamentària"
+        },
+        correcta: "D"
+      },
+      {
+        id: 13,
+        tema: "Constitució",
+        pregunta: "La Constitució Espanyola actual va entrar en vigor:",
+        opcions: {
+          A: "El 29 de desembre de 1978",
+          B: "El 6 de desembre de 1978",
+          C: "El 31 de desembre de 1978",
+          D: "El 31 d'octubre de 1978"
+        },
+        correcta: "A"
+      },
+      {
+        id: 14,
+        tema: "Constitució",
+        pregunta: "La Constitució Espanyola:",
+        opcions: {
+          A: "No recull cap cat����leg de drets, sinó que remet a les edicions",
+          B: "Recull només drets subjectius",
+          C: "Recull només els drets civils i polítics, i encarrega al legislatiu l'elaboració d'un catàleg de drets socials",
+          D: "Recull un ampli catàleg de drets (civils, polítics i socioeconòmics)"
+        },
+        correcta: "D"
+      },
+      {
+        id: 15,
+        tema: "Constitució",
+        pregunta: "Quins són els principis estructurals que proclama la Constitució espanyola?",
+        opcions: {
+          A: "La sobirania compartida entre el Parlament i el rei",
+          B: "L'Estat social i democràtic de dret, la monarquia parlamentària i el principi autonòmic",
+          C: "El principi d'intervenció econòmica de l'Estat",
+          D: "El principi de solidaritat"
+        },
+        correcta: "B"
+      },
+      {
+        id: 16,
+        tema: "Constitució",
+        pregunta: "Quin dels drets següents rep una major protecció jurídica a la Constitució Espanyola?",
+        opcions: {
+          A: "El dret al treball",
+          B: "El dret a la integritat física i moral",
+          C: "El dret a la propietat privada",
+          D: "El dret a la cultura"
+        },
+        correcta: "B"
+      },
+      {
+        id: 17,
+        tema: "Constitució",
+        pregunta: "La Constitució Espanyola s'estructura en:",
+        opcions: {
+          A: "Un preàmbul, un títol preliminar, deu títols, diverses disposicions addicionals i transitòries, una disposició derogatòria i una disposició final",
+          B: "Un preàmbul, un títol preliminar i deu títols",
+          C: "Deu títols",
+          D: "Un preàmbul i deu títols"
+        },
+        correcta: "A"
+      },
+      {
+        id: 18,
+        tema: "Constitució",
+        pregunta: "Els valors superiors de l'ordenament jurídic recollits a la Constitució Espanyola són:",
+        opcions: {
+          A: "La llibertat, la justícia, la igualtat i el pluralisme polític",
+          B: "L'autonomia econòmica",
+          C: "La llibertat, la justícia, el pluralisme polític, la defensa de la Corona i la unitat de l'Estat espanyol",
+          D: "La llibertat i la unitat del poble espanyol"
+        },
+        correcta: "A"
+      },
+      {
+        id: 19,
+        tema: "Constitució",
+        pregunta: "Les lleis orgàniques:",
+        opcions: {
+          A: "Poden regular qualsevol matèria reservada a la llei ordinària, però caldrà una votació per majoria absoluta",
+          B: "Estableixen uns principis fonamentals que les lleis ordinàries desenvolupen",
+          C: "Són les relatives al desenvolupament dels drets fonamentals i les llibertats públiques, les que aproven els estatuts d'autonomia i les que estableixen el règim electoral general i les que estableix la Constitució",
+          D: "No poden tenir desplegament reglamentari"
+        },
+        correcta: "C"
+      },
+      {
+        id: 20,
+        tema: "Constitució",
+        pregunta: "L'administració pública, segons l'article 103.1 de la Constitució espanyola, resta:",
+        opcions: {
+          A: "Sotmesa a la llei i al dret",
+          B: "Sotmesa al poder judicial",
+          C: "Coordinada amb el poder legislatiu",
+          D: "Subordinada al poder judicial"
+        },
+        correcta: "A"
+      },
+      {
+        id: 21,
+        tema: "Constitució",
+        pregunta: "Pel que fa a l'estructura de la Constitució espanyola consta de:",
+        opcions: {
+          A: "10 títols",
+          B: "9 títols, 4 disposicions addicionals, 9 transitòries i 3 derogatòries",
+          C: "10 títols, 9 disposicions addicionals, 4 transitòries, 1 derogatòria i 1 final",
+          D: "10 títols, 4 disposicions addicionals, 9 transitòries, 1 derogatòria i 1 final"
+        },
+        correcta: "D"
+      },
+      {
+        id: 22,
+        tema: "Constitució",
+        pregunta: "La Constitució Espanyola regula els drets fonamentals:",
+        opcions: {
+          A: "Al títol preliminar de la Constitució",
+          B: "Al títol II, capítol II de la Constitució",
+          C: "Al títol II, cap��tol I de la Constitució",
+          D: "Al títol I, capítol II de la Constitució"
+        },
+        correcta: "D"
+      },
+      {
+        id: 23,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "D'acord amb l'Estatut d'autonomia de Catalunya de 2006, correspon a la Generalitat:",
+        opcions: {
+          A: "La competència exclusiva en matèria de protecció civil, incloent regulació, planificació, execució, direcció i coordinació dels serveis, inclosa la prevenció i extinció d'incendis",
+          B: "En emergències d'abast superior a Catalunya, competència compartida només amb l'Estat",
+          C: "La competència exclusiva en matèria de salvament marítim",
+          D: "La competència exclusiva en matèria de seguretat nuclear"
+        },
+        correcta: "A"
+      },
+      {
+        id: 24,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "L'Estatut d'autonomia de Catalunya, de conformitat amb el seu article primer:",
+        opcions: {
+          A: "És una llei ordinària",
+          B: "És la norma institucional bàsica de l'Estat",
+          C: "No forma part de l'ordenament jurídic estatal",
+          D: "És la norma institucional bàsica de Catalunya"
+        },
+        correcta: "D"
+      },
+      {
+        id: 25,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Respecte dels governs locals:",
+        opcions: {
+          A: "La tutela financera correspon a les diputacions provincials",
+          B: "La tutela financera correspon a la Generalitat",
+          C: "La tutela financera correspon als consells comarcals",
+          D: "Els governs locals no tenen tutela financera"
+        },
+        correcta: "B"
+      },
+      {
+        id: 26,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "D'acord amb l'article 76.1 de l'Estatut, quina institució vetlla per l'adequació a l'Estatut i a la Constitució?",
+        opcions: {
+          A: "El Govern",
+          B: "El Consell de Garanties Estatutàries",
+          C: "La Sindicatura de Comptes",
+          D: "El/la conseller/a primer/a"
+        },
+        correcta: "B"
+      },
+      {
+        id: 27,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Segons l'article 2 de l'Estatut, la Generalitat està integrada per:",
+        opcions: {
+          A: "El Govern exclusivament",
+          B: "El Govern i el Parlament",
+          C: "El Parlament, la Presidència, el Govern i les altres institucions que estableix l'Estatut",
+          D: "El Parlament, la Presidència, el Govern, els municipis i les vegueries"
+        },
+        correcta: "C"
+      },
+      {
+        id: 28,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "L'Estatut d'autonomia de Catalunya estableix la tipologia competencial següent:",
+        opcions: {
+          A: "Competències exclusives de la Generalitat, compartides amb l'Estat i executives",
+          B: "Competències exclusives de l'Estat, compartides i executives",
+          C: "Competències exclusives, cedides i de desenvolupament",
+          D: "Competències exclusives, concurrents i executives de l'Estat"
+        },
+        correcta: "A"
+      },
+      {
+        id: 29,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Quin dels següents és un òrgan administratiu central i facultatiu de l'Administració de la Generalitat?",
+        opcions: {
+          A: "El/la conseller/a",
+          B: "El/la director/a de serveis",
+          C: "El/la secretari/ària general",
+          D: "El/la director/a general"
+        },
+        correcta: "B"
+      },
+      {
+        id: 30,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Qui elegeix el Síndic de Greuges de Catalunya?",
+        opcions: {
+          A: "El Parlament i el Govern",
+          B: "El Parlament de Catalunya",
+          C: "El Govern",
+          D: "El TSJC"
+        },
+        correcta: "B"
+      },
+      {
+        id: 31,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Les competències que concedeixen potestat legislativa, reglamentària i funció executiva són:",
+        opcions: {
+          A: "Competències compartides",
+          B: "Competències executives",
+          C: "Competències concurrents",
+          D: "Competències exclusives"
+        },
+        correcta: "D"
+      },
+      {
+        id: 32,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "D'acord amb el títol preliminar de l'Estatut:",
+        opcions: {
+          A: "La Generalitat és el sistema institucional en què s'organitza políticament l'autogovern",
+          B: "L'Estatut no defineix la Generalitat",
+          C: "La Generalitat és només una organització administrativa",
+          D: "La Generalitat és un sistema territorial"
+        },
+        correcta: "A"
+      },
+      {
+        id: 33,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "L'Estatut d'Autonomia de Catalunya s'estructura en:",
+        opcions: {
+          A: "Un preàmbul, set títols i disposicions finals",
+          B: "Un títol preliminar i disposicions",
+          C: "Un preàmbul, un títol preliminar, set títols, quinze disposicions addicionals, dues transitòries, una derogatòria i quatre finals",
+          D: "Un títol preliminar, set títols i disposicions"
+        },
+        correcta: "C"
+      },
+      {
+        id: 34,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "D'acord amb l'article 83 de l'Estatut, l'organització territorial bàsica de Catalunya és:",
+        opcions: {
+          A: "No es preveu",
+          B: "Municipis i consells comarcals",
+          C: "Municipis, comarques i regions",
+          D: "Municipis i vegueries"
+        },
+        correcta: "D"
+      },
+      {
+        id: 35,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "D'acord amb l'article 8 de l'Estatut, els símbols nacionals de Catalunya són:",
+        opcions: {
+          A: "No es determinen",
+          B: "Només la bandera",
+          C: "Bandera i himne",
+          D: "Bandera, festa i himne"
+        },
+        correcta: "D"
+      },
+      {
+        id: 36,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "L'Estatut d'Autonomia de Catalunya de 1979 confereix la \"condició política de català\":",
+        opcions: {
+          A: "Als ciutadans espanyols amb veïnatge administratiu a Catalunya",
+          B: "Als ciutadans europeus",
+          C: "Només als nascuts a Catalunya",
+          D: "Als nascuts i residents"
+        },
+        correcta: "A"
+      },
+      {
+        id: 37,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "A Catalunya, el poder executiu:",
+        opcions: {
+          A: "Està integrat pel president i el Consell Executiu",
+          B: "Està subordinat al Govern central",
+          C: "Està subordinat a les Corts Generals",
+          D: "És només el president"
+        },
+        correcta: "A"
+      },
+      {
+        id: 38,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "La Generalitat té competència exclusiva sobre:",
+        opcions: {
+          A: "Conservació, modificació i desenvolupament del dret civil català",
+          B: "Propietat intel·lectual",
+          C: "Expropiació forçosa",
+          D: "Crèdit i assegurances"
+        },
+        correcta: "A"
+      },
+      {
+        id: 39,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "En l'àmbit de l'Administració de la Generalitat, la creació de secretaries generals i direccions generals es realitza mitjançant:",
+        opcions: {
+          A: "Llei del Parlament",
+          B: "Llei orgànica",
+          C: "Llei de les Corts Generals",
+          D: "Decret del Govern"
+        },
+        correcta: "D"
+      },
+      {
+        id: 40,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "El Síndic de Greuges a Catalunya és elegit:",
+        opcions: {
+          A: "Pel Consell Consultiu",
+          B: "Per les Corts Generals",
+          C: "Pel Parlament de Catalunya",
+          D: "Pel Consell Executiu"
+        },
+        correcta: "C"
+      },
+      {
+        id: 41,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "El Parlament ha d'estar integrat per:",
+        opcions: {
+          A: "El conjunt dels diputats",
+          B: "El President, la Mesa, la Diputació Permanent i les comissions",
+          C: "La Diputació Permanent, la Mesa i el President",
+          D: "El President i la Mesa"
+        },
+        correcta: "C"
+      },
+      {
+        id: 42,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "L'Administració de la Generalitat de Catalunya actua amb:",
+        opcions: {
+          A: "Personalitats jurídiques diverses",
+          B: "Personalitat jurídica privada",
+          C: "Personalitat jurídica única",
+          D: "Personalitat individual"
+        },
+        correcta: "C"
+      },
+      {
+        id: 43,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Quin és el cap superior de tot el personal d'un departament?",
+        opcions: {
+          A: "El conseller",
+          B: "El director general de la funció pública",
+          C: "El cap del servei de personal",
+          D: "El secretari general"
+        },
+        correcta: "D"
+      },
+      {
+        id: 44,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "L'Estatut d'Autonomia de Catalunya de 1979 és:",
+        opcions: {
+          A: "Norma institucional bàsica de la Generalitat",
+          B: "Irreformable",
+          C: "Aprovat per llei ordinària",
+          D: "Superior a la Constitució"
+        },
+        correcta: "A"
+      },
+      {
+        id: 45,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Els òrgans superiors de l'Administració de la Generalitat són:",
+        opcions: {
+          A: "President, consellers i directors generals",
+          B: "President, consellers i Govern",
+          C: "Govern, president i secretaris generals",
+          D: "President i consellers"
+        },
+        correcta: "B"
+      },
+      {
+        id: 46,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "La modificació de l'Estatut d'Autonomia de Catalunya ha de ser aprovada:",
+        opcions: {
+          A: "Per Llei Orgànica de les Corts Generals",
+          B: "Per Llei ordinària",
+          C: "Pel Parlament de Catalunya",
+          D: "Per decret"
+        },
+        correcta: "A"
+      },
+      {
+        id: 47,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "El president de la Generalitat:",
+        opcions: {
+          A: "És elegit pel Govern central",
+          B: "És elegit directament",
+          C: "És elegit pel Parlament i nomenat pel Rei",
+          D: "És elegit pel Rei"
+        },
+        correcta: "C"
+      },
+      {
+        id: 48,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "El president del Parlament de Catalunya és elegit:",
+        opcions: {
+          A: "Per majoria simple i no pot ser cessat",
+          B: "Per majoria absoluta i pot ser cessat",
+          C: "Per majoria absoluta i no pot ser cessat",
+          D: "Per unanimitat"
+        },
+        correcta: "B"
+      },
+      {
+        id: 49,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "El Parlament de Catalunya té:",
+        opcions: {
+          A: "200 diputats",
+          B: "350 diputats",
+          C: "135 diputats",
+          D: "100 diputats"
+        },
+        correcta: "C"
+      },
+      {
+        id: 50,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "El Consell Tècnic del Govern està integrat pels:",
+        opcions: {
+          A: "Directors generals",
+          B: "Caps tècnics",
+          C: "Directors de serveis",
+          D: "Secretaris generals"
+        },
+        correcta: "D"
+      },
+      {
+        id: 51,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "La creació de nous departaments al Govern de la Generalitat s'ha de realitzar:",
+        opcions: {
+          A: "Per llei",
+          B: "Per decret del president",
+          C: "Per decret del Govern dins el límit legal",
+          D: "Per ordre del conseller"
+        },
+        correcta: "B"
+      },
+      {
+        id: 52,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Qui elegeix el Síndic de Greuges?",
+        opcions: {
+          A: "La Mesa del Parlament",
+          B: "El President del Govern",
+          C: "El President del Parlament",
+          D: "El Parlament"
+        },
+        correcta: "D"
+      },
+      {
+        id: 53,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "La creació de secretaries generals i direccions generals es realitza mitjançant:",
+        opcions: {
+          A: "Ordre del conseller",
+          B: "Decret del Govern",
+          C: "Llei del Parlament",
+          D: "Decret del President"
+        },
+        correcta: "B"
+      },
+      {
+        id: 54,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "La institució en què s'organitza políticament l'autogovern a Catalunya és:",
+        opcions: {
+          A: "La Generalitat de Catalunya",
+          B: "El Consell Consultiu",
+          C: "Les Corts Catalanes",
+          D: "El Parlament"
+        },
+        correcta: "A"
+      },
+      {
+        id: 55,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "D'acord amb l'Estatut, la seu del Consell Executiu serà:",
+        opcions: {
+          A: "La que determini una llei",
+          B: "La Plaça de Sant Jaume",
+          C: "Qualsevol municipi",
+          D: "La ciutat de Barcelona"
+        },
+        correcta: "D"
+      },
+      {
+        id: 56,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Quina d'aquestes funcions no correspon al president de la Generalitat?",
+        opcions: {
+          A: "Demanar sessions extraordinàries del Parlament",
+          B: "Promulgar les lleis en nom del Rei",
+          C: "Facilitar informació que el Parlament sol·liciti al Govern",
+          D: "Designar els senadors de la Generalitat"
+        },
+        correcta: "C"
+      },
+      {
+        id: 57,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "Les conselleries o departaments són establerts per:",
+        opcions: {
+          A: "Decret del President de la Generalitat",
+          B: "Llei del Parlament",
+          C: "Llei de les Corts Generals",
+          D: "Ordre del conseller"
+        },
+        correcta: "A"
+      },
+      {
+        id: 58,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "La Generalitat de Catalunya és el conjunt d'institucions en què:",
+        opcions: {
+          A: "S'organitza secularment l'autogovern",
+          B: "S'organitza políticament l'autogovern",
+          C: "S'organitza territorialment l'autogovern",
+          D: "Totes són correctes"
+        },
+        correcta: "B"
+      },
+      {
+        id: 59,
+        tema: "Estatut d'Autonomia de Catalunya",
+        pregunta: "La Sindicatura de Comptes és la institució encarregada de:",
+        opcions: {
+          A: "Control judicial",
+          B: "Fiscalització econòmica i pressupostària",
+          C: "Assessorament jurídic",
+          D: "Control polític"
+        },
+        correcta: "D"
+      },
+      {
+        id: 60,
+        tema: "Funció Pública",
+        pregunta: "D'acord amb el DL 1/1997, la tolerància dels superiors respecte a faltes molt greus o greus dels subordinats es considera:",
+        opcions: {
+          A: "Falta molt greu",
+          B: "Falta greu",
+          C: "Falta lleu",
+          D: "No és falta disciplinària"
+        },
+        correcta: "B"
+      },
+      {
+        id: 61,
+        tema: "Funció Pública",
+        pregunta: "Segons l'art. 62 del Decret 123/1997, en quin supòsit NO cal romandre dos anys en el lloc amb destinació definitiva per concursar?",
+        opcions: {
+          A: "Quan es tracti de proveir llocs de la mateixa categoria",
+          B: "Quan es tracti de proveir llocs del mateix departament",
+          C: "Totes les respostes proposades són correctes",
+          D: "Quan s'ocupi un lloc en adscripció definitiva"
+        },
+        correcta: "B"
+      },
+      {
+        id: 62,
+        tema: "Funció Pública",
+        pregunta: "Quina situació administrativa suposa cessament temporal de la relació sense dret a retribucions?",
+        opcions: {
+          A: "Excedència voluntària",
+          B: "Serveis en altres administracions",
+          C: "Serveis especials",
+          D: "Suspensió d'ocupació"
+        },
+        correcta: "A"
+      },
+      {
+        id: 63,
+        tema: "Funció Pública",
+        pregunta: "Quin requisit és necessari per adquirir la condició de funcionari públic?",
+        opcions: {
+          A: "Capacitat funcional",
+          B: "Tenir complerts 18 anys",
+          C: "Titulació exigida",
+          D: "No haver estat separat del servei"
+        },
+        correcta: "B"
+      },
+      {
+        id: 64,
+        tema: "Funció Pública",
+        pregunta: "Segons el que estableix l'article 11 del Decret legislatiu 1/1997, de 31 d'octubre, pel qual s'aprova la refosa en un Text únic dels preceptes de determinats textos legals vigents a Catalunya en matèria de funció pública, els qui, en virtut de nomenament i sota el principi de carrera, mitjançant relació professional sotmesa al dret públic, s'incorporen al servei de l'Administració de la Generalitat i ocupen places dotades en els seus pressupostos o es troben en alguna de les situacions que aquesta Llei determina, són:",
+        opcions: {
+          A: "Personal interí",
+          B: "Personal que treballa per a l'administració i les empreses adjudicatàries independentment de la seva modalitat contractual.",
+          C: "Personal funcionari de carrera.",
+          D: "Personal eventual"
+        },
+        correcta: "C"
+      },
+      {
+        id: 65,
+        tema: "Funció Pública",
+        pregunta: "Quina NO és causa de pèrdua de la condició de funcionari de carrera?",
+        opcions: {
+          A: "Renúncia",
+          B: "Pèrdua de la nacionalitat",
+          C: "Incapacitat permanent parcial",
+          D: "Separació del servei ferma"
+        },
+        correcta: "C"
+      },
+      {
+        id: 66,
+        tema: "Funció Pública",
+        pregunta: "La condició de funcionari s'adquireix mitjançant:",
+        opcions: {
+          A: "Superar l'última prova i nomenament",
+          B: "Presa de possessió i superar el procés",
+          C: "Superar el procés i manifestar voluntat",
+          D: "Superar el procés, nomenament, acatament i presa de possessió"
+        },
+        correcta: "D"
+      },
+      {
+        id: 67,
+        tema: "Funció Pública",
+        pregunta: "En el concurs general de mèrits es valora:",
+        opcions: {
+          A: "Treball desenvolupat, formació i grau personal",
+          B: "Treball, formació i estat civil",
+          C: "Grau, titulacions i edat",
+          D: "Antiguitat i criteris lliures"
+        },
+        correcta: "A"
+      },
+      {
+        id: 68,
+        tema: "Funció Pública",
+        pregunta: "Quina opció NO és una situació administrativa del personal funcionari?",
+        opcions: {
+          A: "Assumptes propis no retribuïts",
+          B: "Excedència per cura de fill",
+          C: "Excedència per convivència",
+          D: "Servei actiu"
+        },
+        correcta: "A"
+      },
+      {
+        id: 69,
+        tema: "Funció Pública",
+        pregunta: "Quin és el termini de presentació d'instàncies en una convocatòria de provisió?",
+        opcions: {
+          A: "20 dies hàbils",
+          B: "20 dies naturals",
+          C: "15 dies naturals",
+          D: "15 dies hàbils"
+        },
+        correcta: "D"
+      },
+      {
+        id: 70,
+        tema: "Funció Pública",
+        pregunta: "El complement que retribueix dificultat tècnica, dedicació, responsabilitat o perillositat és:",
+        opcions: {
+          A: "Complement de destinació",
+          B: "Complement específic",
+          C: "Complement de productivitat",
+          D: "Complement de perillositat"
+        },
+        correcta: "B"
+      },
+      {
+        id: 71,
+        tema: "Funció Pública",
+        pregunta: "Segons l'EBEP, els empleats públics es classifiquen en:",
+        opcions: {
+          A: "Funcionaris de carrera, interins, personal laboral i eventual",
+          B: "Només funcionaris",
+          C: "Funcionaris i directius",
+          D: "Funcionaris, laborals, eventuals i alts càrrecs"
+        },
+        correcta: "A"
+      },
+      {
+        id: 72,
+        tema: "Funció Pública",
+        pregunta: "Quin és un sistema extraordinari de provisió de llocs de treball?",
+        opcions: {
+          A: "Lliure designació",
+          B: "Concurs i comissió de serveis",
+          C: "Concurs específic i encàrrec de funcions",
+          D: "Encàrrec de funcions i acumulació de tasques"
+        },
+        correcta: "D"
+      },
+      {
+        id: 73,
+        tema: "Funció Pública",
+        pregunta: "El gaudiment de les vacances del personal funcionari se subordina a:",
+        opcions: {
+          A: "Decisió discrecional",
+          B: "Mesos de juliol i agost",
+          C: "Necessitats del servei",
+          D: "Elecció lliure del funcionari"
+        },
+        correcta: "C"
+      },
+      {
+        id: 74,
+        tema: "Funció Pública",
+        pregunta: "La Llei 21/1987 regula:",
+        opcions: {
+          A: "Les incompatibilitats del personal",
+          B: "Jornada i horaris",
+          C: "Règim disciplinari",
+          D: "Conciliació vida personal i laboral"
+        },
+        correcta: "A"
+      },
+      {
+        id: 75,
+        tema: "PRL i EPIS",
+        pregunta: "D'acord amb la Llei 31/1995, de 8 de novembre, de prevenció de riscos laborals, s'entén per \"risc laboral greu i imminent\":",
+        opcions: {
+          A: "Que ja s'hagi produït el dany",
+          B: "Que sigui probable que es materialitzi en un futur immediat i pugui suposar un dany greu",
+          C: "Que sigui segur que es materialitzi",
+          D: "Que pugui suposar qualsevol dany"
+        },
+        correcta: "B"
+      },
+      {
+        id: 76,
+        tema: "PRL i EPIS",
+        pregunta: "Qu�� entenem per un principi de l'acció preventiva?",
+        opcions: {
+          A: "Evitar els riscos",
+          B: "Combatre els riscos només quan es manifestin",
+          C: "Adaptar la persona al treball",
+          D: "Prioritzar la protecció individual i la utilització dels equips de protecció individual (EPIS) a la protecció col·lectiva."
+        },
+        correcta: "A"
+      },
+      {
+        id: 77,
+        tema: "PRL i EPIS",
+        pregunta: "La protecció col·lectiva s'ha d'adoptar:",
+        opcions: {
+          A: "Sempre i en qualsevol circumstància",
+          B: "Quan els riscos no es puguin evitar",
+          C: "Només quan ho indiqui l'empresari",
+          D: "A criteri del treballador"
+        },
+        correcta: "B"
+      },
+      {
+        id: 78,
+        tema: "PRL i EPIS",
+        pregunta: "Quin és el nombre de delegats de prevenció en una empresa de 1.500 treballadors?",
+        opcions: {
+          A: "5 delegats",
+          B: "3 delegats",
+          C: "8 delegats",
+          D: "4 delegats"
+        },
+        correcta: "A"
+      },
+      {
+        id: 79,
+        tema: "PRL i EPIS",
+        pregunta: "En matèria de prevenció de riscos laborals, la formació al treballador:",
+        opcions: {
+          A: "Es fa fora de l'horari laboral",
+          B: "Es fa dins la jornada però no computa",
+          C: "És de 40 hores anuals",
+          D: "Es fa dins la jornada i computa com a jornada"
+        },
+        correcta: "D"
+      },
+      {
+        id: 80,
+        tema: "PRL i EPIS",
+        pregunta: "Segons l'art. 35 de la Llei 31/1995, de 8 de novembre, de prevenció de riscos laborals, quants delegats de prevenció corresponen a una empresa amb 2.501 treballadors?",
+        opcions: {
+          A: "5 delegats",
+          B: "6 delegats",
+          C: "7 delegats",
+          D: "8 delegats"
+        },
+        correcta: "B"
+      },
+      {
+        id: 81,
+        tema: "PRL i EPIS",
+        pregunta: "Indiqueu quina cadència estableix la Llei 31/1995, de 8 de novembre, de prevenció de riscos laborals en l'article 38.3, quan especifica que el Comitè de Seguretat i Salut s'ha de reunir \"___________\" i sempre que ho sol·liciti alguna de les seves representacions.",
+        opcions: {
+          A: "Anualment",
+          B: "Mensualment",
+          C: "Cada semestre",
+          D: "Cada trimestre"
+        },
+        correcta: "D"
+      },
+      {
+        id: 82,
+        tema: "PRL i EPIS",
+        pregunta: "Segons el que estableix l'article 19 de la Llei 31/1995, de 8 de novembre, de prevenció de riscos laborals en l'article 19, en quin moment l'empresari, en compliment del deure de protecció, ha de garantir que cada treballador rep una formació teòrica i pràctica, suficient i adequada, en matèria preventiva?",
+        opcions: {
+          A: "Abans de la contractació",
+          B: "En el moment de la contractació i quan hi hagi canvis",
+          C: "Durant les vacances",
+          D: "Després del contracte"
+        },
+        correcta: "B"
+      },
+      {
+        id: 83,
+        tema: "PRL i EPIS",
+        pregunta: "La Llei 31/1995, de 8 de novembre, de prevenció de riscos laborals és d'aplicació directa sense excepció:",
+        opcions: {
+          A: "Al personal de seguretat",
+          B: "A les Forces Armades",
+          C: "Al servei de la llar familiar",
+          D: "Al personal administratiu i tècnic de l'Administració pública"
+        },
+        correcta: "D"
+      },
+      {
+        id: 84,
+        tema: "PRL i EPIS",
+        pregunta: "Els costos de les mesures de seguretat i salut recauen en:",
+        opcions: {
+          A: "L'empresariat",
+          B: "Els treballadors",
+          C: "Ambdues parts",
+          D: "El Servei Català de la Salut"
+        },
+        correcta: "A"
+      },
+      {
+        id: 85,
+        tema: "PRL i EPIS",
+        pregunta: "Els delegats de prevenció són designats:",
+        opcions: {
+          A: "Entre treballadors escollits per l'empresari",
+          B: "Segons la formació",
+          C: "Entre els delegats de personal",
+          D: "Entre treballadors i empresari"
+        },
+        correcta: "C"
+      },
+      {
+        id: 86,
+        tema: "PRL i EPIS",
+        pregunta: "Les competències i garanties dels delegats de prevenció poden modificar-se:",
+        opcions: {
+          A: "En protecció civil",
+          B: "En la policia",
+          C: "En peritatge forense",
+          D: "En cap cas"
+        },
+        correcta: "D"
+      },
+      {
+        id: 87,
+        tema: "PRL i EPIS",
+        pregunta: "Els treballadors, d'acord amb la seva formació i seguint les instruccions de l'empresari, han de:",
+        opcions: {
+          A: "Decidir quan usar EPIs",
+          B: "Informar mensualment",
+          C: "Utilitzar correctament els mitjans de protecció",
+          D: "Comunicar el pla de treball"
+        },
+        correcta: "C"
+      },
+      {
+        id: 88,
+        tema: "PRL i EPIS",
+        pregunta: "Els drets dels treballadors a la protecció davant dels riscos laborals, comporta:",
+        opcions: {
+          A: "Comprar els EPIs",
+          B: "Proposar-ne la compra",
+          C: "Decidir-ne l'ús",
+          D: "El deure de protecció de l'empresari i les administracions"
+        },
+        correcta: "D"
+      },
+      {
+        id: 89,
+        tema: "PRL i EPIS",
+        pregunta: "Quina és la primera mesura que prendrem en matèria de prevenció de riscos laborals?",
+        opcions: {
+          A: "Adaptar el treball a la persona",
+          B: "Substituir elements perillosos",
+          C: "Evitar els riscos",
+          D: "Prioritzar protecció col·lectiva"
+        },
+        correcta: "C"
+      },
+      {
+        id: 90,
+        tema: "PRL i EPIS",
+        pregunta: "Quin és l'àmbit d'aplicació de la Llei 31/1995, de 8 de novembre, de prevenció de riscos laborals?",
+        opcions: {
+          A: "Convenis nacionals",
+          B: "Convenis provincials",
+          C: "Convenis provincials i nacionals",
+          D: "Totes les relacions laborals regulades per l'ET"
+        },
+        correcta: "D"
+      },
+      {
+        id: 91,
+        tema: "L.19/2020 i Protocols",
+        pregunta: "Quin és l'objecte de la Llei 19/2020, de 30 de desembre, d'igualtat de tracte i no discriminació?",
+        opcions: {
+          A: "Imposar quotes obligatòries de gènere en tots els processos de selecció i promoció.",
+          B: "Exigir que tots els exàmens i proves físiques siguin idèntics per a tots els candidats, independentment del seu gènere.",
+          C: "Determinar que l'experiència prèvia en serveis d'emergència és un criteri de desempat obligatori.",
+          D: "Garantir el dret a la igualtat de tracte i a la no-discriminació i erradicar qualsevol actuació o comportament que puguin atemptar contra la dignitat de les persones i contra el lliure desenvolupament i la lliure expressió, sense cap mena de discriminació, de la pròpia personalitat i de les capacitats personals."
+        },
+        correcta: "D"
+      },
+      {
+        id: 92,
+        tema: "L.19/2020 i Protocols",
+        pregunta: "Als efectes de la Llei 19/2020, del 30 de desembre, d'igualtat de tracte i no-discriminació, s'entén per accions positives:",
+        opcions: {
+          A: "Les diferències de tracte orientades a prevenir, eliminar i, si escau, compensar qualsevol forma de discriminació en la seva dimensió col·lectiva o social, que s'han d'aplicar mentre subsisteixin les situacions de discriminació que les justifiquen.",
+          B: "Les diferències de tracte orientades al rebuig, el menyspreu o l'odi envers les persones pobres, sense sostre o sense llar.",
+          C: "Les diferències de tracte orientades a l'acció educativa que potencia la igualtat real d'oportunitats i l'eliminació de qualsevol mena de discriminació per raó d'orientació sexual, identitat de gènere o expressió de gènere.",
+          D: "Les diferències de tracte orientades a la discriminació que es produeix quan una persona n'és objecte pel fet d'haver-li atribuït erròniament alguna característica, circumstància o condició."
+        },
+        correcta: "A"
+      },
+      {
+        id: 93,
+        tema: "L.17/2015, Igualtat",
+        pregunta: "D'acord amb la Llei 15/2017, de 21 de juliol, d'igualtat efectiva de dones i homes, què s'entén per equitat de gènere?",
+        opcions: {
+          A: "La situació que garanteix la presència de les dones en una proporció adequada en cada circumstància.",
+          B: "La distribució justa de drets, els beneficis, les obligacions, les oportunitats i els recursos sobre la base del reconeixement i el respecte de la diferència de dones i homes en la societat.",
+          C: "L'acció educadora que potencia la igualtat real d'oportunitats i valora indistintament l'experiència, les aptituds i l'aportació social i cultural de dones i homes, en igualtat de drets.",
+          D: "La situació que garanteix una presència de dones i homes segons la qual cap sexe no supera el 60% del conjunt de persones."
+        },
+        correcta: "B"
+      },
+      {
+        id: 94,
+        tema: "L.17/2015, Igualtat",
+        pregunta: "El pla d'igualtat de dones i homes de la Generalitat de Catalunya: (IMPUGNADA)",
+        opcions: {
+          A: "S'ha de renovar cada 2 anys.",
+          B: "L'aprova el departament de la Generalitat que disposi de cossos específics",
+          C: "L'aprova el departament competent en matèria de funció pública.",
+          D: "No és d'aplicació als cossos específics com Bombers, Agents Rurals i Penitenciaris."
+        },
+        correcta: "IMPUGNADA"
+      },
+      {
+        id: 95,
+        tema: "L.17/2015, Igualtat",
+        pregunta: "La Llei 17/2015, del 21 de juliol, d'igualtat efectiva de dones i homes, té per objecte:",
+        opcions: {
+          A: "Fer efectiu el dret a la discriminació per raó de sexe en l'àmbit laboral.",
+          B: "Garantir l'equitat de gènere exclusivament en l'àmbit de la salut.",
+          C: "Establir i regular els mecanismes i recursos per a fer efectiu el dret a la igualtat i a la no-discriminació per raó de sexe en tots els àmbits, etapes i circumstàncies de la vida.",
+          D: "La prevenció per la reducció de la incidència de la problemàtica de la violència masclista per tal de reduir els factors de risc en l'etapa de l'adolescència."
+        },
+        correcta: "C"
+      },
+      {
+        id: 96,
+        tema: "L.17/2015, Igualtat",
+        pregunta: "Quina llei regula la igualtat de gènere home-dona? (Pla d'igualtat).",
+        opcions: {
+          A: "El Decret legislatiu 1/1997, de 31 d'octubre.",
+          B: "La Llei 5/1994, de 4 de maig.",
+          C: "La Llei 17/2015, de 21 de juliol.",
+          D: "La Llei 10/1994, d'11 de juliol."
+        },
+        correcta: "C"
+      },
+      {
+        id: 97,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, quina de les afirmacions següents és CORRECTA?",
+        opcions: {
+          A: "Entre les mesures d'emergència per a la població, correspon a la Subdirecció General Operativa del cos de Bombers de la Generalitat restringir l'accés a zones de perill o a zones d'operació.",
+          B: "Els plans de protecció civil poden ser territorials, generals i d'autoprotecció. Aquests plans han de ser aprovats i homologats d'acord amb la legislació vigent.",
+          C: "La desactivació dels plans de protecció civil ha de ser declarada formalment pel Govern, seguint el procediment específic de desactivació.",
+          D: "Negar-se a fer les prestacions personals ordenades per l'autoritat de protecció civil competent en situacions d'activació d'un pla és una infracció greu en matèria de protecció civil."
+        },
+        correcta: "D"
+      },
+      {
+        id: 98,
+        tema: "Protecció Civil",
+        pregunta: "Segons el que estableix el capítol VI de la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, no seguir o no respectar les mesures i les instruccions indicades per l'autoritat de protecció civil en els simulacres...",
+        opcions: {
+          A: "És una infracció molt greu.",
+          B: "És una infracció greu",
+          C: "És una infracció lleu.",
+          D: "No és una infracció."
+        },
+        correcta: "C"
+      },
+      {
+        id: 99,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb el que estableix l'article 48 de la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, quina de les funcions següents de l'alcalde pot ser delegada?",
+        opcions: {
+          A: "Elaborar i mantenir el catàleg de recursos i serveis mobilitzables per a la protecció civil en el municipi.",
+          B: "Exercir la potestat sancionadora, en els termes que estableix aquesta Llei.",
+          C: "Exercir les altres funcions i facultats que li assigni la legislació vigent.",
+          D: "Exercir la direcció superior del Centre de Coordinació Operativa Local."
+        },
+        correcta: "D"
+      },
+      {
+        id: 100,
+        tema: "Protecció Civil",
+        pregunta: "El centre superior de coordinació i informació de l'estructura de protecció civil de Catalunya és:",
+        opcions: {
+          A: "El centre de Coordinació Comarcal i Municipal (CECOPAL)",
+          B: "El Centre de Coordinació Operativa de Catalunya (CECAT).",
+          C: "El Centre de Control Central de Catalunya (CECOCAT).",
+          D: "El Centre de Comandament Operatiu Superior (CECOPS)."
+        },
+        correcta: "B"
+      },
+      {
+        id: 101,
+        tema: "Protecció Civil",
+        pregunta: "El pla de protecció civil que integra els diversos plans territorials i especials i que conté la previsió d'emergències a què es pot veure sotmès el país a causa de situacions de catàstrofe o calamitats públiques, el catàleg de recursos humans i materials disponibles i els protocols d'actuació per a afrontar-les, a més de les directrius bàsiques per a restablir els serveis i recuperar la normalitat és:",
+        opcions: {
+          A: "El Pla d'emergències per incendis forestals de Catalunya (INFOCAT).",
+          B: "El Pla de protecció civil de Catalunya (PROCICAT).",
+          C: "El Pla general d'emergències de Catalunya (GENCAT).",
+          D: "El Pla bàsic i sectorial d'emergències de Catalunya (PLASECAT)."
+        },
+        correcta: "B"
+      },
+      {
+        id: 102,
+        tema: "Protecció Civil",
+        pregunta: "La protecció civil a Catalunya s'organitza en una estructura integrada per:",
+        opcions: {
+          A: "Les administracions públiques, els serveis d'autoprotecció i el voluntariat de protecció civil.",
+          B: "Els directors dels plans de protecció civil.",
+          C: "La persona titular del Departament d'Interior de la Generalitat de Catalunya i els/les presidents/es de les associacions de protecció civil de Catalunya.",
+          D: "Els serveis públics d'emergència de la Generalitat de Catalunya."
+        },
+        correcta: "A"
+      },
+      {
+        id: 103,
+        tema: "Protecció Civil",
+        pregunta: "Quin pla d'emergència s'activaria en un nucli de producció industrial a Catalunya en situació d'accident greu per substàncies perilloses?",
+        opcions: {
+          A: "NEUCAT.",
+          B: "PLASEQCAT.",
+          C: "QUIMICAT.",
+          D: "INFOCAT."
+        },
+        correcta: "B"
+      },
+      {
+        id: 104,
+        tema: "Protecció Civil",
+        pregunta: "Els plans de protecció civil poden ser:",
+        opcions: {
+          A: "Territorials i sectorials",
+          B: "Territorials, especials i d'autoprotecció",
+          C: "Territorials, forestals i de grans infraestructures.",
+          D: "Preventius i d'intervenció."
+        },
+        correcta: "B"
+      },
+      {
+        id: 105,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, la col·laboració regular dels ciutadans i les ciutadanes amb les autoritats de protecció civil es fa...",
+        opcions: {
+          A: "Per mitjà de la inscripció en el Servei d'Ocupació de Catalunya",
+          B: "Per mitjà del pagament del cànon de voluntariat regular en protecció civil",
+          C: "Per mitjà del seu nomenament com a bombers voluntaris de la Generalitat",
+          D: "Per mitjà de les associacions de voluntariat de protecció civil"
+        },
+        correcta: "D"
+      },
+      {
+        id: 106,
+        tema: "Protecció Civil",
+        pregunta: "Segons el Pla INUNCAT, quins són els períodes de retorn que s'estudien per determinar el risc d'inundació? (METEO)",
+        opcions: {
+          A: "100, 500 i 750 anys",
+          B: "50, 100 i 500 anys",
+          C: "50, 100 i 250 anys",
+          D: "10, 50 i 100 anys"
+        },
+        correcta: "B"
+      },
+      {
+        id: 107,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, el Pla de protecció civil de Catalunya...",
+        opcions: {
+          A: "Ha de ser aprovat pel Govern",
+          B: "Ha de ser aprovat per la Direcció General d'Emergències i Seguretat Civil",
+          C: "Ha de ser aprovat per la Comissió de Protecció Civil de Catalunya",
+          D: "Ha de ser aprovat pel Departament d'Interior"
+        },
+        correcta: "A"
+      },
+      {
+        id: 108,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, els plans de protecció civil poden ésser...",
+        opcions: {
+          A: "Especials, d'evacuació i de confinament",
+          B: "Generals, singulars i d'intervenció",
+          C: "Territorials, especials i d'autoprotecció",
+          D: "Territorials, d'evacuació i especials"
+        },
+        correcta: "C"
+      },
+      {
+        id: 109,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, quin tipus de pla de protecció civil preveu, per a determinats centres, empreses i instal·lacions, les emergències que es poden produir com a conseqüència de llur pròpia activitat i les mesures de resposta davant situacions de risc, de catàstrofes i de calamitats públiques que els poden afectar?",
+        opcions: {
+          A: "Els plans de confinament",
+          B: "Els plans d'autoprotecció",
+          C: "Els plans especials",
+          D: "El plans específics"
+        },
+        correcta: "B"
+      },
+      {
+        id: 110,
+        tema: "Protecció Civil",
+        pregunta: "Les entitats bàsiques de la protecció civil a Catalunya són:",
+        opcions: {
+          A: "Les comarques",
+          B: "Les comissions locals de protecció civil",
+          C: "Els municipis",
+          D: "Els centres municipals de coordinació operativa"
+        },
+        correcta: "C"
+      },
+      {
+        id: 104,
+        tema: "Protecció Civil",
+        pregunta: "Els plans de protecció civil poden ser:",
+        opcions: {
+          A: "Territorials i sectorials",
+          B: "Territorials, especials i d'autoprotecció",
+          C: "Territorials, forestals i de grans infraestructures.",
+          D: "Preventius i d'intervenció."
+        },
+        correcta: "B"
+      },
+      {
+        id: 105,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, la col·laboració regular dels ciutadans i les ciutadanes amb les autoritats de protecció civil es fa...",
+        opcions: {
+          A: "Per mitjà de la inscripció en el Servei d'Ocupació de Catalunya",
+          B: "Per mitjà del pagament del cànon de voluntariat regular en protecció civil",
+          C: "Per mitjà del seu nomenament com a bombers voluntaris de la Generalitat",
+          D: "Per mitjà de les associacions de voluntariat de protecció civil"
+        },
+        correcta: "D"
+      },
+      {
+        id: 106,
+        tema: "Protecció Civil",
+        pregunta: "Segons el Pla INUNCAT, quins són els períodes de retorn que s'estudien per determinar el risc d'inundació? (METEO)",
+        opcions: {
+          A: "100, 500 i 750 anys",
+          B: "50, 100 i 500 anys",
+          C: "50, 100 i 250 anys",
+          D: "10, 50 i 100 anys"
+        },
+        correcta: "B"
+      },
+      {
+        id: 107,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, el Pla de protecció civil de Catalunya...",
+        opcions: {
+          A: "Ha de ser aprovat pel Govern",
+          B: "Ha de ser aprovat per la Direcció General d'Emergències i Seguretat Civil",
+          C: "Ha de ser aprovat per la Comissió de Protecció Civil de Catalunya",
+          D: "Ha de ser aprovat pel Departament d'Interior"
+        },
+        correcta: "A"
+      },
+      {
+        id: 108,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, els plans de protecció civil poden ésser...",
+        opcions: {
+          A: "Especials, d'evacuació i de confinament",
+          B: "Generals, singulars i d'intervenció",
+          C: "Territorials, especials i d'autoprotecció",
+          D: "Territorials, d'evacuació i especials"
+        },
+        correcta: "C"
+      },
+      {
+        id: 109,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997, de 20 de maig, de protecció civil de Catalunya, quin tipus de pla de protecció civil preveu, per a determinats centres, empreses i instal·lacions, les emergències que es poden produir com a conseqüència de llur pròpia activitat i les mesures de resposta davant situacions de risc, de catàstrofes i de calamitats públiques que els poden afectar?",
+        opcions: {
+          A: "Els plans de confinament",
+          B: "Els plans d'autoprotecció",
+          C: "Els plans especials",
+          D: "El plans específics"
+        },
+        correcta: "B"
+      },
+      {
+        id: 110,
+        tema: "Protecció Civil",
+        pregunta: "Les entitats bàsiques de la protecció civil a Catalunya són:",
+        opcions: {
+          A: "Les comarques",
+          B: "Les comissions locals de protecció civil",
+          C: "Els municipis",
+          D: "Els centres municipals de coordinació operativa"
+        },
+        correcta: "C"
+      },
+      {
+        id: 111,
+        tema: "Protecció Civil",
+        pregunta: "La Comissió de Protecció Civil de Catalunya es compon de:",
+        opcions: {
+          A: "Representants de l'Administració de la Generalitat, de l'Administració de l'Estat a Catalunya i de l'Administració local de Catalunya",
+          B: "Representants de l'Administració de la Generalitat, dels consells comarcals i dels municipis de Catalunya",
+          C: "Representants de l'Administració de la Generalitat i de l'Administració de l'Estat a Catalunya",
+          D: "Representants de l'Administraci�� de la Generalitat i de l'Administració local de Catalunya"
+        },
+        correcta: "A"
+      },
+      {
+        id: 112,
+        tema: "Protecció Civil",
+        pregunta: "La Llei 4/1997 de 20 maig, regula la protecció civil a Catalunya, la qual comprèn:",
+        opcions: {
+          A: "Les normes que s'han d'aplicar al manteniment de parcs naturals",
+          B: "Les accions destinades a protegir les persones, els béns i el medi ambient davant de greu risc col·lectiu, de catàstrofes i de calamitats públiques",
+          C: "Les matèries que tenen a veure amb la protecció d'edificis singulars, declarats d'interès artístic",
+          D: "Cap de les respostes proposades és correcta"
+        },
+        correcta: "B"
+      },
+      {
+        id: 113,
+        tema: "Protecció Civil",
+        pregunta: "D'acord amb la Llei 4/1997 de 20 de maig, de protecció civil de Catalunya, els plans de protecció civil poden ser:",
+        opcions: {
+          A: "Territorials, especials i d'autoprotecció",
+          B: "Territorials i nacionals",
+          C: "Solament territorials i d'autoprotecció",
+          D: "Només territorials i especials"
+        },
+        correcta: "A"
+      },
+      {
+        id: 114,
+        tema: "Protecció Civil",
+        pregunta: "Són objecte de plans especials les emergències produïdes pels riscs següents:",
+        opcions: {
+          A: "Solament d'inundacions, sísmics, de transport de mercaderies perilloses i volcànics",
+          B: "Només d'inundacions, sísmics, de transport de mercaderies perilloses, d'incendis forestals i els altres que determini el Govern",
+          C: "D'inundacions, sísmics, químics, de transport de mercaderies perilloses, d'incendis forestals, volcànics, i els altres que determini el Govern",
+          D: "Exclusivament d'inundacions, químics, d'incendis forestals i de transports de mercaderies perilloses"
+        },
+        correcta: "C"
+      },
+      {
+        id: 115,
+        tema: "Protecció Civil",
+        pregunta: "Els plans de protecció civil poden ser:",
+        opcions: {
+          A: "Homologats i no homologats",
+          B: "Generals i especials",
+          C: "Territorials, generals i especials",
+          D: "Territorials, especials i d'autoprotecció"
+        },
+        correcta: "D"
+      },
+      {
+        id: 116,
+        tema: "Protecció Civil",
+        pregunta: "Els CECOPAL són:",
+        opcions: {
+          A: "Els centres municipals de coordinació operativa",
+          B: "Els centres de control d'emergències de la indústria química",
+          C: "Els centres de coordinació industrial en grans sinistres",
+          D: "Els centres de comandament operatiu de grans sinistres"
+        },
+        correcta: "A"
+      },
+      {
+        id: 117,
+        tema: "Protecció Civil",
+        pregunta: "La protecció civil a Catalunya s'organitza en una estructura integrada per:",
+        opcions: {
+          A: "El cos de Bombers de la Generalitat i el cos de Mossos d'Esquadra",
+          B: "La Comissió de Protecció Civil de Catalunya",
+          C: "El cos de Bombers de la Generalitat, el cos de Mossos d'Esquadra i el cos d'Agents Rurals",
+          D: "Les administracions públiques, els serveis d'autoprotecció i els voluntaris de protecció civil"
+        },
+        correcta: "D"
+      },
+      {
+        id: 118,
+        tema: "Protecció Civil",
+        pregunta: "En el supòsit de risc greu, de catàstrofe o de calamitat pública, la ciutadania:",
+        opcions: {
+          A: "Té l'obligació de col·laborar materialment i personalment",
+          B: "Té únicament l'obligació de col·laborar materialment",
+          C: "Té el dret a ser indemnitzada per les prestacions de caràcter personal",
+          D: "No té dret a ser indemnitzada per la requisició i la intervenció de béns"
+        },
+        correcta: "A"
+      },
+      {
+        id: 119,
+        tema: "Protecció Civil",
+        pregunta: "Protecció civil i la prevenció i l'extinció d'incendis constitueixen:",
+        opcions: {
+          A: "Un servei de prestació obligatòria per als municipis de menys de 20.000 habitants",
+          B: "Un servei de prestació obligatòria per als municipis de més de 20.000 habitants",
+          C: "Un servei de prestació obligatòria per als municipis de menys de 10.000 habitants",
+          D: "Un servei que és competència de l'Administració de l'Estat"
+        },
+        correcta: "B"
+      },
+      {
+        id: 120,
+        tema: "Protecció Civil",
+        pregunta: "El Mapa de Protecció Civil de Catalunya és:",
+        opcions: {
+          A: "El document en què, de forma exclusiva, s'assenyalen les xarxes de sirenes d'avís a la població",
+          B: "Un document que han d'aprovar els municipis de forma anual",
+          C: "El mapa que assenyala els punts de màxim risc d'incendis forestals",
+          D: "El conjunt de mapes temàtics en què es posen de manifest les diferents zones territorials en les quals és present cada risc"
+        },
+        correcta: "D"
+      },
+      {
+        id: 121,
+        tema: "Protecció Civil",
+        pregunta: "Les entitats bàsiques de la protecció civil a Catalunya són:",
+        opcions: {
+          A: "Les comarques",
+          B: "Els centres municipals de coordinació operativa",
+          C: "Els municipis",
+          D: "Les comissions locals de protecció civil"
+        },
+        correcta: "C"
+      },
+      {
+        id: 122,
+        tema: "Protecció Civil",
+        pregunta: "La Comissió de Protecció Civil de Catalunya es compon de:",
+        opcions: {
+          A: "Representants de l'Administració de la Generalitat i de l'Administració local de Catalunya",
+          B: "Representants de l'Administració de la Generalitat, dels consells comarcals i dels municipis de Catalunya",
+          C: "Representants de l'Administració de la Generalitat i de l'Administració de l'Estat a Catalunya",
+          D: "Representants de l'Administració de la Generalitat, de l'Administració de l'Estat a Catalunya i de l'Administració local de Catalunya"
+        },
+        correcta: "D"
+      },
+      {
+        id: 123,
+        tema: "Protecció Civil",
+        pregunta: "El Pla Bàsic d'Emergència municipal, l'ha d'aprovar:",
+        opcions: {
+          A: "El Govern de la Generalitat de Catalunya",
+          B: "El Ple de l'Ajuntament",
+          C: "El Govern de l'Estat",
+          D: "El regidor que té assignada la competència en matèria de protecció civil"
+        },
+        correcta: "B"
+      },
+      {
+        id: 124,
+        tema: "Protecció Civil",
+        pregunta: "La Llei 4/1997, de protecció civil de Catalunya, defineix:",
+        opcions: {
+          A: "Les matèries que tenen a veure amb la protecció de singulars, declarats d'interès artístic",
+          B: "L'objecte i l'àmbit d'aplicació de la Llei, els principis generals de la protecció civil i les finalitats bàsiques de la funció pública en aquesta matèria",
+          C: "Les normes que s'han d'aplicar al manteniment dels parcs naturals",
+          D: "Les potestats que té la Generalitat de Catalunya quant a la governabilitat del territori"
+        },
+        correcta: "B"
+      },
+      {
+        id: 125,
+        tema: "Llei de Bombers",
+        pregunta: "Segons disposa la Llei 5/1994, de 4 de maig, de regulació dels serveis de prevenció i extinció d'incendis i de salvaments de Catalunya, és falta molt greu:",
+        opcions: {
+          A: "La insubordinació individual o col·lectiva, respecte a les autoritats o comandaments de qui depengui, i la desobediència a les legítimes instruccions donades per aquests.",
+          B: "El consum de begudes alcohòliques estant de servei i el fet de negar-se injustificadament a les comprovacions mèdiques i tècniques pertinents.",
+          C: "El fet de no presentar-se amb l'uniforme degut, sense causa justificada, al relleu de torn corresponent.",
+          D: "El fet de no comparèixer per prestar auxili, estant lliure de servei, en cas d'incendi o d'un altre sinistre, si n'ha rebut l'ordre."
+        },
+        correcta: "A"
+      },
+      {
+        id: 126,
+        tema: "Llei de Bombers",
+        pregunta: "La Llei 5/1994, de 4 de maig, de regulació dels serveis de prevenció i extinció d'incendis i de salvaments de Catalunya, estableix en l'article 13 les funcions que corresponen al Departament de Governació (ara Departament d'Interior), per mitjà del cos de Bombers de la Generalitat. Quina de les funcions següents NO anomena aquest article?",
+        opcions: {
+          A: "Actuar en serveis d'interès públic, per raó de la capacitació específica dels seus membres i de l'adequació dels mitjans materials disponibles.",
+          B: "Investigar i analitzar els sinistres en els quals intervingui per raó de la seva competència, per tal d'informar sobre les causes i les conseqüències del sinistre i sobre els danys produïts.",
+          C: "Intervenir en les operacions de salvament marítim, a requeriment de les autoritats competents.",
+          D: "Investigar, estudiar i divulgar matèries relatives a les funcions de prevenció i extinció d'incendis i de salvaments."
+        },
+        correcta: "D"
+      },
+      {
+        id: 127,
+        tema: "Llei de Bombers",
+        pregunta: "Segons l'article 45 de la Llei 5/1994, a qui correspon la incoació d'expedients disciplinaris?",
+        opcions: {
+          A: "A la persona titular de la Subdirecció General de Recursos Humans de la DGPEIS.",
+          B: "A la persona titular de la Direcció General de la DGPEIS.",
+          C: "A la persona titular del Servei d'Assessorament Jurídic del Departament d'Interior.",
+          D: "A la persona titular del Departament d'Interior."
+        },
+        correcta: "B"
+      },
+      {
+        id: 128,
+        tema: "Llei de Bombers",
+        pregunta: "D'acord amb la Llei 5/1994, de 4 de maig, de regulació dels serveis de prevenció i extinció d'incendis i de salvaments de Catalunya, un bomber que utilitza l'uniforme de servei en situacions alienes a la prestació d'aquest, incorre en algun tipus de falta?",
+        opcions: {
+          A: "Sí, es considera una falta molt greu.",
+          B: "Sí, es considera una falta lleu.",
+          C: "Sí, es considera una falta greu.",
+          D: "No, en cap cas."
+        },
+        correcta: "C"
+      },
+      {
+        id: 129,
+        tema: "Llei de Bombers",
+        pregunta: "D'acord amb l'article 15b de la Llei 5/1994, de 4 de maig, de regulació dels serveis de prevenció, extinció d'incendis i salvaments de Catalunya, l'escala executiva del cos de Bombers comprèn:",
+        opcions: {
+          A: "La categoria de sotsinspector.",
+          B: "Les categories d'oficial, de sergent, de caporal i de bomber de primera.",
+          C: "La categoria d'inspector.",
+          D: "La categoria de bomber i bomber de primera"
+        },
+        correcta: "A"
+      },
+      {
+        id: 130,
+        tema: "Llei de Bombers",
+        pregunta: "La categoria de sotsinspector/a del cos de Bombers de la Generalitat pertany a:",
+        opcions: {
+          A: "L'escala superior.",
+          B: "L'escala sotsexecutiva.",
+          C: "L'escala executiva.",
+          D: "L'escala tècnica."
+        },
+        correcta: "C"
+      },
+      {
+        id: 131,
+        tema: "Llei de Bombers",
+        pregunta: "El cos de Bombers de la Generalitat s'estructura en una línia jeràrquica, segons les escales i les categories següents:",
+        opcions: {
+          A: "Escala superior, que comprèn la categoria d'inspector; escala executiva, que comprèn la categoria de sotsinspector; escala tècnica, que comprèn les categories d'oficial, de sergent i de caporal, i escala bàsica, que comprèn la categoria de bomber de primera i de bomber.",
+          B: "Escala superior, que comprèn les categories d'inspector i de sotsinspector; escala tècnica, que comprèn les categories d'oficial, de sergent, de caporal i de bomber de primera, i escala bàsica, que comprèn la categoria de bomber.",
+          C: "Escala superior, que comprèn la categoria d'inspector; escala executiva, que comprèn la categoria de sotsinspector; escala tècnica, que comprèn les categories d'oficial, de sergent, de caporal i de bomber de primera, i escala bàsica, que comprèn la categoria de bomber.",
+          D: "Escala superior, que comprèn la categoria d'inspector i de sotsinspector; escala tècnica, que comprèn les categories d'oficial i de sergent i escala bàsica, que comprèn la categoria de caporal, de bomber de primera i de bomber."
+        },
+        correcta: "C"
+      },
+      {
+        id: 132,
+        tema: "Llei de Bombers",
+        pregunta: "El comandament i la direcció superior del cos de Bombers de la Generalitat són exercits:",
+        opcions: {
+          A: "Per la persona titular de la Direcció General de Prevenció, Extinció d'Incendis i Salvaments.",
+          B: "Per la persona titular de la Subdirecció General Operativa de la Direcció General de Prevenció, Extinció d'Incendis i Salvaments.",
+          C: "Per la persona titular del Departament d'Interior de la Generalitat de Catalunya.",
+          D: "Conjuntament, per la persona titular de la Direcció General de Prevenció, Extinció d'Incendis i Salvaments i la persona titular de la Subdirecció General Operativa de la mateixa Direcció General."
+        },
+        correcta: "C"
+      },
+      {
+        id: 133,
+        tema: "Llei de Bombers",
+        pregunta: "D'acord amb la Llei 5/1994, de 4 de maig, de regulació dels serveis de prevenció i extinció d'incendis i de salvaments de Catalunya, integren els serveis de prevenció i extinció d'incendis i de salvaments de Catalunya:",
+        opcions: {
+          A: "El cos de Bombers de la Generalitat i el personal pertanyent als serveis de prevenció i extinció d'incendis de les entitats locals.",
+          B: "El cos de Bombers de la Generalitat, i el personal pertanyent als serveis de prevenció i extinció d'incendis de les entitats locals i els bombers voluntaris.",
+          C: "El cos de Bombers de la Generalitat, el personal pertanyent als serveis de prevenció i extinció d'incendis de les entitats locals, els bombers voluntaris i els bombers d'empresa.",
+          D: "El cos de Bombers de la Generalitat, el personal pertanyent als serveis de prevenció i extinció d'incendis de les entitats locals, els bombers voluntaris, els bombers d'empresa i el personal tècnic especialitzat, de caràcter laboral, destinat a acomplir tasques de suport i ajut al cos de Bombers de la Generalitat."
+        },
+        correcta: "D"
+      }
+    ];
+
+    let currentExam = {
+      mode: 'exam',
+      topics: ['all'],
+      questions: [],
+      currentIndex: 0,
+      userAnswers: [],
+      startTime: null
+    };
+
+    let allExamHistory = [];
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allExamHistory = data;
+      }
+    };
+
+    async function initializeApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error("Failed to initialize data SDK");
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            const mainTitle = document.getElementById('mainTitle');
+            const subtitle = document.getElementById('subtitle');
+            const startBtn = document.getElementById('startBtn');
+            const retryBtn = document.getElementById('retryBtn');
+
+            if (mainTitle) mainTitle.textContent = config.main_title || defaultConfig.main_title;
+            if (subtitle) subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+            if (startBtn) startBtn.textContent = config.start_button || defaultConfig.start_button;
+            if (retryBtn) retryBtn.textContent = config.retry_button || defaultConfig.retry_button;
+
+            document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, #2d0000 100%)`;
+            
+            document.querySelectorAll('.card').forEach(card => {
+              card.style.background = `rgba(255, 255, 255, 0.95)`;
+            });
+
+            document.querySelectorAll('.btn:not(.btn-secondary)').forEach(btn => {
+              btn.style.background = config.primary_color || defaultConfig.primary_color;
+              btn.style.color = config.button_text_color || defaultConfig.button_text_color;
+            });
+
+            document.querySelectorAll('.rules-box h3, .mode-card h3, .question-number, .result-stat-value').forEach(el => {
+              el.style.color = config.primary_color || defaultConfig.primary_color;
+            });
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  if (window.elementSdk && window.elementSdk.config) {
+                    window.elementSdk.config.background_color = value;
+                    window.elementSdk.setConfig({ background_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.card_color || defaultConfig.card_color,
+                set: (value) => {
+                  if (window.elementSdk && window.elementSdk.config) {
+                    window.elementSdk.config.card_color = value;
+                    window.elementSdk.setConfig({ card_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  if (window.elementSdk && window.elementSdk.config) {
+                    window.elementSdk.config.primary_color = value;
+                    window.elementSdk.setConfig({ primary_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  if (window.elementSdk && window.elementSdk.config) {
+                    window.elementSdk.config.text_color = value;
+                    window.elementSdk.setConfig({ text_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.button_text_color || defaultConfig.button_text_color,
+                set: (value) => {
+                  if (window.elementSdk && window.elementSdk.config) {
+                    window.elementSdk.config.button_text_color = value;
+                    window.elementSdk.setConfig({ button_text_color: value });
+                  }
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["main_title", config.main_title || defaultConfig.main_title],
+            ["subtitle", config.subtitle || defaultConfig.subtitle],
+            ["start_button", config.start_button || defaultConfig.start_button],
+            ["continue_button", config.continue_button || defaultConfig.continue_button],
+            ["retry_button", config.retry_button || defaultConfig.retry_button]
+          ])
+        });
+      }
+
+      setupEventListeners();
+    }
+
+    function setupEventListeners() {
+      document.getElementById('startBtn').addEventListener('click', () => {
+        showScreen('configScreen');
+      });
+
+      document.getElementById('backToHomeBtn').addEventListener('click', () => {
+        showScreen('homeScreen');
+      });
+
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+          e.currentTarget.classList.add('selected');
+          currentExam.mode = e.currentTarget.dataset.mode;
+          updateStartButton();
+        });
+      });
+
+      // Click en "Tots els temes"
+      const allTopicsCheckbox = document.getElementById('allTopics');
+      const allTopicsLabel = document.getElementById('allTopicsLabel');
+      
+      // Marcar inicialment "Tots els temes"
+      allTopicsCheckbox.checked = true;
+      allTopicsLabel.classList.add('selected-all');
+      
+      allTopicsLabel.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const topicChecks = document.querySelectorAll('.topic-check');
+        
+        // Marcar "Tots els temes"
+        allTopicsCheckbox.checked = true;
+        allTopicsLabel.classList.add('selected-all');
+        
+        // Desmarcar tots els altres
+        topicChecks.forEach(check => {
+          check.checked = false;
+          check.parentElement.classList.remove('selected-topic');
+        });
+        
+        updateStartButton();
+      });
+
+      // Click en temes específics
+      document.querySelectorAll('.topic-check').forEach(check => {
+        const label = check.parentElement;
+        
+        label.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          // Toggle aquest tema
+          check.checked = !check.checked;
+          
+          if (check.checked) {
+            label.classList.add('selected-topic');
+            // Desmarcar "Tots els temes"
+            allTopicsCheckbox.checked = false;
+            allTopicsLabel.classList.remove('selected-all');
+          } else {
+            label.classList.remove('selected-topic');
+          }
+          
+          updateStartButton();
+        });
+      });
+
+      document.getElementById('startExamBtn').addEventListener('click', startExam);
+      document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+      document.getElementById('prevBtn').addEventListener('click', prevQuestion);
+      document.getElementById('backToConfigBtn').addEventListener('click', () => {
+        showScreen('configScreen');
+      });
+      document.getElementById('exitExamBtn').addEventListener('click', () => {
+        showScreen('configScreen');
+      });
+      document.getElementById('newExamBtn').addEventListener('click', () => {
+        showScreen('configScreen');
+      });
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        showScreen('homeScreen');
+      });
+
+      document.querySelectorAll('.mode-card')[1].click();
+    }
+    
+    function prevQuestion() {
+      if (currentExam.currentIndex > 0) {
+        currentExam.currentIndex--;
+        displayQuestion();
+      }
+    }
+
+    function updateStartButton() {
+      const allTopics = document.getElementById('allTopics').checked;
+      const selectedTopics = document.querySelectorAll('.topic-check:checked').length;
+      const modeSelected = document.querySelector('.mode-card.selected');
+      
+      document.getElementById('startExamBtn').disabled = !modeSelected || (!allTopics && selectedTopics === 0);
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function startExam() {
+      const allTopics = document.getElementById('allTopics').checked;
+      let selectedTopics = [];
+      
+      if (allTopics) {
+        selectedTopics = ['all'];
+      } else {
+        selectedTopics = Array.from(document.querySelectorAll('.topic-check:checked')).map(check => check.value);
+      }
+
+      let filteredQuestions = questionBank;
+      if (!allTopics) {
+        filteredQuestions = questionBank.filter(q => selectedTopics.includes(q.tema));
+      }
+
+      currentExam.topics = selectedTopics;
+      currentExam.questions = shuffleArray([...filteredQuestions]).slice(0, Math.min(30, filteredQuestions.length));
+      currentExam.currentIndex = 0;
+      currentExam.userAnswers = new Array(currentExam.questions.length).fill(null);
+      currentExam.startTime = new Date().toISOString();
+
+      showScreen('questionScreen');
+      displayQuestion();
+    }
+
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function displayQuestion() {
+      const question = currentExam.questions[currentExam.currentIndex];
+      const isLastQuestion = currentExam.currentIndex === currentExam.questions.length - 1;
+      const isFirstQuestion = currentExam.currentIndex === 0;
+
+      document.getElementById('questionNumber').textContent = `Pregunta ${currentExam.currentIndex + 1}/${currentExam.questions.length}`;
+      document.getElementById('questionTopic').textContent = `📚 ${question.tema}`;
+      document.getElementById('questionText').textContent = question.pregunta;
+      document.getElementById('progressFill').style.width = `${((currentExam.currentIndex + 1) / currentExam.questions.length) * 100}%`;
+
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const option = document.createElement('div');
+        option.className = 'option';
+        option.dataset.letter = letter;
+        option.innerHTML = `
+          <div class="option-letter">${letter})</div>
+          <div class="option-text">${question.opcions[letter]}</div>
+        `;
+
+        const savedAnswer = currentExam.userAnswers[currentExam.currentIndex];
+        if (savedAnswer === letter) {
+          option.classList.add('selected');
+        }
+
+        option.addEventListener('click', () => selectOption(letter));
+        optionsContainer.appendChild(option);
+      });
+
+      const feedbackContainer = document.getElementById('feedbackContainer');
+      feedbackContainer.innerHTML = '';
+
+      const nextBtn = document.getElementById('nextBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const backToConfigBtn = document.getElementById('backToConfigBtn');
+      const exitExamBtn = document.getElementById('exitExamBtn');
+      
+      nextBtn.textContent = isLastQuestion ? 'Finalitzar examen' : 'Següent pregunta ➡';
+      nextBtn.disabled = false;
+
+      // Mode examen: mostrar botó anterior i botó de sortir
+      if (currentExam.mode === 'exam') {
+        prevBtn.style.display = isFirstQuestion ? 'none' : 'inline-block';
+        backToConfigBtn.style.display = 'none';
+        exitExamBtn.style.display = 'inline-block';
+      } else {
+        // Mode estudi: sempre mostrar botó de configuració
+        prevBtn.style.display = 'none';
+        backToConfigBtn.style.display = 'inline-block';
+        exitExamBtn.style.display = 'none';
+      }
+    }
+
+    function selectOption(letter) {
+      const question = currentExam.questions[currentExam.currentIndex];
+      currentExam.userAnswers[currentExam.currentIndex] = letter;
+
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.classList.remove('selected', 'correct', 'incorrect');
+      });
+
+      const selectedOption = document.querySelector(`.option[data-letter="${letter}"]`);
+      selectedOption.classList.add('selected');
+
+      const feedbackContainer = document.getElementById('feedbackContainer');
+      feedbackContainer.innerHTML = '';
+
+      if (currentExam.mode === 'study') {
+        const isCorrect = letter === question.correcta;
+        
+        if (isCorrect) {
+          selectedOption.classList.add('correct');
+          feedbackContainer.innerHTML = '<div class="feedback correct">✓ Correcte! Molt bé!</div>';
+        } else {
+          selectedOption.classList.add('incorrect');
+          const correctOption = document.querySelector(`.option[data-letter="${question.correcta}"]`);
+          correctOption.classList.add('correct');
+          feedbackContainer.innerHTML = `<div class="feedback incorrect">✗ Incorrecte. La resposta correcta és: ${question.correcta}) ${question.opcions[question.correcta]}</div>`;
+        }
+      }
+
+      document.getElementById('nextBtn').disabled = false;
+    }
+
+    function nextQuestion() {
+      if (currentExam.currentIndex < currentExam.questions.length - 1) {
+        currentExam.currentIndex++;
+        displayQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    async function showResults() {
+      const totalQuestions = currentExam.questions.length;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let blankCount = 0;
+
+      const incorrectQuestions = [];
+
+      currentExam.questions.forEach((question, index) => {
+        const userAnswer = currentExam.userAnswers[index];
+        if (userAnswer === null) {
+          blankCount++;
+        } else if (userAnswer === question.correcta) {
+          correctCount++;
+        } else {
+          wrongCount++;
+          incorrectQuestions.push({
+            question,
+            userAnswer,
+            index: index + 1
+          });
+        }
+      });
+
+      const rawScore = correctCount - (wrongCount / 3);
+      const finalScore = Math.max(0, (rawScore / totalQuestions) * 10);
+
+      document.getElementById('correctCount').textContent = correctCount;
+      document.getElementById('wrongCount').textContent = wrongCount;
+      document.getElementById('blankCount').textContent = blankCount;
+      document.getElementById('finalScore').textContent = finalScore.toFixed(2);
+
+      const motivationMessage = document.getElementById('motivationMessage');
+      if (finalScore >= 9) {
+        motivationMessage.textContent = '🔥 Excel·lent! Estàs preparat per a l\'examen!';
+        motivationMessage.style.background = '#d4edda';
+        motivationMessage.style.color = '#155724';
+      } else if (finalScore >= 7) {
+        motivationMessage.textContent = '👏 Molt bé! Continua practicant!';
+        motivationMessage.style.background = '#d1ecf1';
+        motivationMessage.style.color = '#0c5460';
+      } else if (finalScore >= 5) {
+        motivationMessage.textContent = '�� Bon intent! Revisa els errors i torna-ho a provar!';
+        motivationMessage.style.background = '#fff3cd';
+        motivationMessage.style.color = '#856404';
+      } else {
+        motivationMessage.textContent = '📚 Cal més estudi. No et desanimis, continua practicant!';
+        motivationMessage.style.background = '#f8d7da';
+        motivationMessage.style.color = '#721c24';
+      }
+
+      const reviewContainer = document.getElementById('reviewContainer');
+      reviewContainer.innerHTML = '';
+
+      if (incorrectQuestions.length > 0) {
+        incorrectQuestions.forEach(item => {
+          const reviewDiv = document.createElement('div');
+          reviewDiv.className = 'review-question';
+          reviewDiv.innerHTML = `
+            <div class="review-question-header">
+              Pregunta ${item.index}: ${item.question.pregunta}
+            </div>
+            <div class="review-answer your-answer">
+              ❌ La teva resposta: ${item.userAnswer}) ${item.question.opcions[item.userAnswer]}
+            </div>
+            <div class="review-answer correct-answer">
+              ✓ Resposta correcta: ${item.question.correcta}) ${item.question.opcions[item.question.correcta]}
+            </div>
+          `;
+          reviewContainer.appendChild(reviewDiv);
+        });
+      } else {
+        reviewContainer.innerHTML = '<p style="text-align: center; color: #155724; font-weight: 600;">🎉 No tens cap error! Perfecte!</p>';
+      }
+
+      const endTime = new Date();
+      const startTime = new Date(currentExam.startTime);
+      const durationSeconds = Math.floor((endTime - startTime) / 1000);
+
+      const examRecord = {
+        id: `exam_${Date.now()}`,
+        exam_date: currentExam.startTime,
+        mode: currentExam.mode,
+        topics: currentExam.topics.join(','),
+        total_questions: totalQuestions,
+        correct_answers: correctCount,
+        wrong_answers: wrongCount,
+        blank_answers: blankCount,
+        final_score: parseFloat(finalScore.toFixed(2)),
+        duration_seconds: durationSeconds
+      };
+
+      const createResult = await window.dataSdk.create(examRecord);
+      if (!createResult.isOk) {
+        console.error("Error saving exam result");
+      }
+
+      showScreen('resultsScreen');
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeApp);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9af9d50aa7ca0bf3',t:'MTc2NjAxMDI4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
